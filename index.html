@@ -1,0 +1,1592 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Connect - By Minsk Coders</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .slide {
+            display: none;
+            animation: slideIn 0.4s ease-out;
+        }
+        
+        .slide.active {
+            display: block;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .nav-item {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-item.active::before,
+        .nav-item:hover::before {
+            width: 100%;
+        }
+        
+        .priority-urgent {
+            border-left: 4px solid #ef4444;
+            background: linear-gradient(90deg, #fef2f2, #ffffff);
+        }
+        
+        .priority-high {
+            border-left: 4px solid #f59e0b;
+            background: linear-gradient(90deg, #fffbeb, #ffffff);
+        }
+        
+        .priority-medium {
+            border-left: 4px solid #3b82f6;
+            background: linear-gradient(90deg, #eff6ff, #ffffff);
+        }
+        
+        .priority-low {
+            border-left: 4px solid #10b981;
+            background: linear-gradient(90deg, #f0fdf4, #ffffff);
+        }
+        
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-in-progress {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .status-resolved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .floating-action {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .floating-action:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, #ffffff, #f8fafc);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .attendance-bar {
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .attendance-fill {
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+        
+        .club-card {
+            background: linear-gradient(135deg, #ffffff, #f1f5f9);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .club-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+        
+        .notification-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 500;
+            z-index: 3000;
+            animation: toastSlideIn 0.3s ease-out;
+        }
+        
+        @keyframes toastSlideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .success-toast {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+        
+        .error-toast {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="min-h-full bg-gray-50"><!-- Header -->
+  <header class="gradient-bg shadow-xl">
+   <div class="max-w-7xl mx-auto px-4 py-6">
+    <div class="flex items-center justify-between">
+     <div class="flex items-center space-x-4">
+      <div class="w-12 h-12 bg-white bg-opacity-20 rounded-xl flex items-center justify-center"><span class="text-2xl">🎓</span>
+      </div>
+      <div>
+       <h1 id="campus-title" class="text-3xl font-bold text-white">Campus Connect</h1>
+       <p id="welcome-text" class="text-blue-100 mt-1">College  Platform </p>
+      </div>
+     </div>
+     <div class="flex items-center space-x-6">
+      <div class="text-right text-white">
+       <p class="text-sm opacity-90">Academic Year 2024-25</p>
+       <p class="font-semibold">Student Portal</p>
+      </div>
+      <div class="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center"><span class="text-white font-bold text-lg">👤</span>
+      </div>
+     </div>
+    </div>
+   </div>
+  </header><!-- Navigation -->
+  <nav class="bg-white shadow-md sticky top-0 z-50">
+   <div class="max-w-7xl mx-auto px-4">
+    <div class="flex space-x-1 overflow-x-auto"><button onclick="showSlide('dashboard')" class="nav-item px-6 py-4 text-gray-700 hover:text-blue-600 font-medium transition-colors whitespace-nowrap active"> 🏠 Dashboard </button> <button onclick="showSlide('events')" class="nav-item px-6 py-4 text-gray-700 hover:text-blue-600 font-medium transition-colors whitespace-nowrap"> 📅 Events &amp; Notices </button> <button onclick="showSlide('complaints')" class="nav-item px-6 py-4 text-gray-700 hover:text-blue-600 font-medium transition-colors whitespace-nowrap"> 📝 Complaints &amp; Requests </button> <button onclick="showSlide('attendance')" class="nav-item px-6 py-4 text-gray-700 hover:text-blue-600 font-medium transition-colors whitespace-nowrap"> 📊 Attendance &amp; Timetable </button> <button onclick="showSlide('clubs')" class="nav-item px-6 py-4 text-gray-700 hover:text-blue-600 font-medium transition-colors whitespace-nowrap"> 👥 Clubs &amp; Projects </button> <button onclick="showSlide('feedback')" class="nav-item px-6 py-4 text-gray-700 hover:text-blue-600 font-medium transition-colors whitespace-nowrap"> 💬 Feedback &amp; Suggestions </button>
+    </div>
+   </div>
+  </nav><!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 py-8"><!-- Dashboard Slide -->
+   <div id="dashboard" class="slide active"><!-- Featured Announcement -->
+    <div class="mb-8 bg-gradient-to-r from-purple-600 to-blue-600 rounded-2xl p-6 text-white">
+     <div class="flex items-center space-x-3 mb-3"><span class="text-2xl">📢</span>
+      <h2 class="text-xl font-bold">Campus Announcement</h2>
+     </div>
+     <p id="main-announcement" class="text-lg opacity-95">Welcome to the new semester! Check out upcoming events and stay connected with campus life.</p>
+    </div><!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+     <div class="stats-card rounded-2xl p-6 card-hover">
+      <div class="flex items-center justify-between">
+       <div>
+        <p class="text-gray-500 text-sm font-medium">Active Events</p>
+        <p id="events-count" class="text-3xl font-bold text-gray-900">0</p>
+       </div>
+       <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center"><span class="text-2xl">📅</span>
+       </div>
+      </div>
+     </div>
+     <div class="stats-card rounded-2xl p-6 card-hover">
+      <div class="flex items-center justify-between">
+       <div>
+        <p class="text-gray-500 text-sm font-medium">Open Requests</p>
+        <p id="requests-count" class="text-3xl font-bold text-gray-900">0</p>
+       </div>
+       <div class="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center"><span class="text-2xl">📝</span>
+       </div>
+      </div>
+     </div>
+     <div class="stats-card rounded-2xl p-6 card-hover">
+      <div class="flex items-center justify-between">
+       <div>
+        <p class="text-gray-500 text-sm font-medium">Attendance</p>
+        <p class="text-3xl font-bold text-gray-900">87%</p>
+       </div>
+       <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center"><span class="text-2xl">📊</span>
+       </div>
+      </div>
+     </div>
+     <div class="stats-card rounded-2xl p-6 card-hover">
+      <div class="flex items-center justify-between">
+       <div>
+        <p class="text-gray-500 text-sm font-medium">Active Clubs</p>
+        <p id="clubs-count" class="text-3xl font-bold text-gray-900">0</p>
+       </div>
+       <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center"><span class="text-2xl">👥</span>
+       </div>
+      </div>
+     </div>
+    </div><!-- Quick Actions & Recent Activity -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+     <div class="bg-white rounded-2xl shadow-lg p-6">
+      <h3 class="text-xl font-bold text-gray-900 mb-6 flex items-center"><span class="mr-2">⚡</span> Quick Actions</h3>
+      <div class="grid grid-cols-2 gap-4"><button onclick="openModal('event-modal')" class="p-4 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors text-left">
+        <div class="text-2xl mb-2">
+         📅
+        </div>
+        <div class="font-semibold text-gray-900">
+         Add Event
+        </div>
+        <div class="text-sm text-gray-600">
+         Create new event
+        </div></button> <button onclick="openModal('complaint-modal')" class="p-4 bg-red-50 hover:bg-red-100 rounded-xl transition-colors text-left">
+        <div class="text-2xl mb-2">
+         📝
+        </div>
+        <div class="font-semibold text-gray-900">
+         Report Issue
+        </div>
+        <div class="text-sm text-gray-600">
+         Submit complaint
+        </div></button> <button onclick="openModal('club-modal')" class="p-4 bg-purple-50 hover:bg-purple-100 rounded-xl transition-colors text-left">
+        <div class="text-2xl mb-2">
+         👥
+        </div>
+        <div class="font-semibold text-gray-900">
+         Join Club
+        </div>
+        <div class="text-sm text-gray-600">
+         Find communities
+        </div></button> <button onclick="openModal('feedback-modal')" class="p-4 bg-green-50 hover:bg-green-100 rounded-xl transition-colors text-left">
+        <div class="text-2xl mb-2">
+         💬
+        </div>
+        <div class="font-semibold text-gray-900">
+         Give Feedback
+        </div>
+        <div class="text-sm text-gray-600">
+         Share thoughts
+        </div></button>
+      </div>
+     </div>
+     <div class="bg-white rounded-2xl shadow-lg p-6">
+      <h3 class="text-xl font-bold text-gray-900 mb-6 flex items-center"><span class="mr-2">🔔</span> Recent Activity</h3>
+      <div id="recent-activity" class="space-y-4">
+       <p class="text-gray-500 text-center py-8">No recent activity</p>
+      </div>
+     </div>
+    </div>
+   </div><!-- Events & Notices Slide -->
+   <div id="events" class="slide">
+    <div class="flex justify-between items-center mb-6">
+     <h2 class="text-2xl font-bold text-gray-900 flex items-center"><span class="mr-3">📅</span> Events &amp; Notice Board</h2><button onclick="openModal('event-modal')" class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-6 py-3 rounded-xl font-medium transition-all shadow-lg"> + Add Event/Notice </button>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+     <div class="bg-white rounded-xl p-4 shadow-md">
+      <h3 class="font-semibold text-gray-900 mb-2">Filter by Category</h3><select id="event-filter" onchange="filterEvents()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"> <option value="all">All Categories</option> <option value="academic">Academic</option> <option value="cultural">Cultural</option> <option value="sports">Sports</option> <option value="notice">Notice</option> <option value="announcement">Announcement</option> </select>
+     </div>
+     <div class="bg-white rounded-xl p-4 shadow-md">
+      <h3 class="font-semibold text-gray-900 mb-2">Filter by Priority</h3><select id="priority-filter" onchange="filterEvents()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"> <option value="all">All Priorities</option> <option value="urgent">Urgent</option> <option value="high">High</option> <option value="medium">Medium</option> <option value="low">Low</option> </select>
+     </div>
+     <div class="bg-white rounded-xl p-4 shadow-md">
+      <h3 class="font-semibold text-gray-900 mb-2">Search Events</h3><input type="text" id="event-search" onkeyup="filterEvents()" placeholder="Search events..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+     </div>
+    </div>
+    <div id="events-list" class="space-y-4">
+     <div class="text-center py-12 bg-white rounded-2xl shadow-lg">
+      <div class="text-6xl mb-4">
+       📅
+      </div>
+      <h3 class="text-xl font-semibold text-gray-900 mb-2">No Events Yet</h3>
+      <p class="text-gray-600 mb-4">Start by adding your first event or notice to keep everyone informed!</p><button onclick="openModal('event-modal')" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-medium transition-colors"> Add First Event </button>
+     </div>
+    </div>
+   </div><!-- Complaints & Requests Slide -->
+   <div id="complaints" class="slide">
+    <div class="flex justify-between items-center mb-6">
+     <h2 class="text-2xl font-bold text-gray-900 flex items-center"><span class="mr-3">📝</span> Smart Complaint &amp; Request System</h2><button onclick="openModal('complaint-modal')" class="bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white px-6 py-3 rounded-xl font-medium transition-all shadow-lg"> + Submit Request </button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+     <div class="bg-white rounded-xl p-4 shadow-md text-center">
+      <div class="text-2xl mb-2">
+       ⏳
+      </div>
+      <div class="text-2xl font-bold text-yellow-600" id="pending-count">
+       0
+      </div>
+      <div class="text-sm text-gray-600">
+       Pending
+      </div>
+     </div>
+     <div class="bg-white rounded-xl p-4 shadow-md text-center">
+      <div class="text-2xl mb-2">
+       🔄
+      </div>
+      <div class="text-2xl font-bold text-blue-600" id="progress-count">
+       0
+      </div>
+      <div class="text-sm text-gray-600">
+       In Progress
+      </div>
+     </div>
+     <div class="bg-white rounded-xl p-4 shadow-md text-center">
+      <div class="text-2xl mb-2">
+       ✅
+      </div>
+      <div class="text-2xl font-bold text-green-600" id="resolved-count">
+       0
+      </div>
+      <div class="text-sm text-gray-600">
+       Resolved
+      </div>
+     </div>
+     <div class="bg-white rounded-xl p-4 shadow-md text-center">
+      <div class="text-2xl mb-2">
+       ❌
+      </div>
+      <div class="text-2xl font-bold text-red-600" id="rejected-count">
+       0
+      </div>
+      <div class="text-sm text-gray-600">
+       Rejected
+      </div>
+     </div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+     <div class="bg-white rounded-xl p-4 shadow-md">
+      <h3 class="font-semibold text-gray-900 mb-2">Filter by Category</h3><select id="complaint-filter" onchange="filterComplaints()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"> <option value="all">All Categories</option> <option value="hostel">Hostel</option> <option value="academic">Academic</option> <option value="infrastructure">Infrastructure</option> <option value="food">Food &amp; Dining</option> <option value="transport">Transport</option> <option value="other">Other</option> </select>
+     </div>
+     <div class="bg-white rounded-xl p-4 shadow-md">
+      <h3 class="font-semibold text-gray-900 mb-2">Filter by Status</h3><select id="status-filter" onchange="filterComplaints()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"> <option value="all">All Status</option> <option value="pending">Pending</option> <option value="in-progress">In Progress</option> <option value="resolved">Resolved</option> <option value="rejected">Rejected</option> </select>
+     </div>
+     <div class="bg-white rounded-xl p-4 shadow-md">
+      <h3 class="font-semibold text-gray-900 mb-2">Search Requests</h3><input type="text" id="complaint-search" onkeyup="filterComplaints()" placeholder="Search requests..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500">
+     </div>
+    </div>
+    <div id="complaints-list" class="space-y-4">
+     <div class="text-center py-12 bg-white rounded-2xl shadow-lg">
+      <div class="text-6xl mb-4">
+       📝
+      </div>
+      <h3 class="text-xl font-semibold text-gray-900 mb-2">No Requests Yet</h3>
+      <p class="text-gray-600 mb-4">Submit your first complaint or request to get started with our smart tracking system!</p><button onclick="openModal('complaint-modal')" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-xl font-medium transition-colors"> Submit First Request </button>
+     </div>
+    </div>
+   </div><!-- Attendance & Timetable Slide -->
+   <div id="attendance" class="slide">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center"><span class="mr-3">📊</span> Attendance &amp; Timetable Tracker</h2><!-- Overall Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+     <div class="bg-white rounded-2xl shadow-lg p-6 text-center">
+      <div class="text-4xl mb-3">
+       📈
+      </div>
+      <div class="text-3xl font-bold text-green-600">
+       87%
+      </div>
+      <div class="text-gray-600">
+       Overall Attendance
+      </div>
+     </div>
+     <div class="bg-white rounded-2xl shadow-lg p-6 text-center">
+      <div class="text-4xl mb-3">
+       📚
+      </div>
+      <div class="text-3xl font-bold text-blue-600">
+       156
+      </div>
+      <div class="text-gray-600">
+       Classes Attended
+      </div>
+     </div>
+     <div class="bg-white rounded-2xl shadow-lg p-6 text-center">
+      <div class="text-4xl mb-3">
+       ⚠️
+      </div>
+      <div class="text-3xl font-bold text-red-600">
+       23
+      </div>
+      <div class="text-gray-600">
+       Classes Missed
+      </div>
+     </div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8"><!-- Subject-wise Attendance -->
+     <div class="bg-white rounded-2xl shadow-lg p-6">
+      <h3 class="text-xl font-bold text-gray-900 mb-6">Subject-wise Attendance</h3>
+      <div class="space-y-6">
+       <div class="border-l-4 border-green-500 pl-4">
+        <div class="flex justify-between items-center mb-2">
+         <h4 class="font-semibold text-gray-900">Computer Science</h4><span class="text-green-600 font-bold">92%</span>
+        </div>
+        <div class="attendance-bar bg-gray-200">
+         <div class="attendance-fill bg-green-500" style="width: 92%"></div>
+        </div>
+        <div class="flex justify-between text-sm text-gray-600 mt-1"><span>23/25 classes</span> <span>2 absences</span>
+        </div>
+       </div>
+       <div class="border-l-4 border-yellow-500 pl-4">
+        <div class="flex justify-between items-center mb-2">
+         <h4 class="font-semibold text-gray-900">Mathematics</h4><span class="text-yellow-600 font-bold">85%</span>
+        </div>
+        <div class="attendance-bar bg-gray-200">
+         <div class="attendance-fill bg-yellow-500" style="width: 85%"></div>
+        </div>
+        <div class="flex justify-between text-sm text-gray-600 mt-1"><span>17/20 classes</span> <span>3 absences</span>
+        </div>
+       </div>
+       <div class="border-l-4 border-red-500 pl-4">
+        <div class="flex justify-between items-center mb-2">
+         <h4 class="font-semibold text-gray-900">Physics</h4><span class="text-red-600 font-bold">78%</span>
+        </div>
+        <div class="attendance-bar bg-gray-200">
+         <div class="attendance-fill bg-red-500" style="width: 78%"></div>
+        </div>
+        <div class="flex justify-between text-sm text-gray-600 mt-1"><span>14/18 classes</span> <span>4 absences</span>
+        </div>
+       </div>
+       <div class="border-l-4 border-blue-500 pl-4">
+        <div class="flex justify-between items-center mb-2">
+         <h4 class="font-semibold text-gray-900">English</h4><span class="text-blue-600 font-bold">95%</span>
+        </div>
+        <div class="attendance-bar bg-gray-200">
+         <div class="attendance-fill bg-blue-500" style="width: 95%"></div>
+        </div>
+        <div class="flex justify-between text-sm text-gray-600 mt-1"><span>19/20 classes</span> <span>1 absence</span>
+        </div>
+       </div>
+      </div>
+     </div><!-- Today's Timetable -->
+     <div class="bg-white rounded-2xl shadow-lg p-6">
+      <h3 class="text-xl font-bold text-gray-900 mb-6">Today's Schedule</h3>
+      <div class="space-y-4">
+       <div class="flex items-center p-4 bg-blue-50 rounded-xl">
+        <div class="text-blue-600 font-bold mr-4 text-center">
+         <div class="text-lg">
+          9:00
+         </div>
+         <div class="text-sm">
+          AM
+         </div>
+        </div>
+        <div class="flex-1">
+         <h4 class="font-semibold text-gray-900"> Data Structure</h4>
+         <p class="text-sm text-gray-600">Room A-204 • Prof. Bindu Agarwal</p>
+        </div>
+        <div class="text-2xl">
+         💻
+        </div>
+       </div>
+       <div class="flex items-center p-4 bg-green-50 rounded-xl">
+        <div class="text-green-600 font-bold mr-4 text-center">
+         <div class="text-lg">
+          11:00
+         </div>
+         <div class="text-sm">
+          AM
+         </div>
+        </div>
+        <div class="flex-1">
+         <h4 class="font-semibold text-gray-900">Probability&Statistics</h4>
+         <p class="text-sm text-gray-600">Room B-101 • Dr. Bapuji Sahu</p>
+        </div>
+        <div class="text-2xl">
+         📐
+        </div>
+       </div>
+       <div class="flex items-center p-4 bg-purple-50 rounded-xl">
+        <div class="text-purple-600 font-bold mr-4 text-center">
+         <div class="text-lg">
+          2:00
+         </div>
+         <div class="text-sm">
+          PM
+         </div>
+        </div>
+        <div class="flex-1">
+         <h4 class="font-semibold text-gray-900">DSD Lab</h4>
+         <p class="text-sm text-gray-600">Lab C-301 • Prof. Amit Bakshi</p>
+        </div>
+        <div class="text-2xl">
+         🔬
+        </div>
+       </div>
+       <div class="flex items-center p-4 bg-yellow-50 rounded-xl">
+        <div class="text-yellow-600 font-bold mr-4 text-center">
+         <div class="text-lg">
+          4:00
+         </div>
+         <div class="text-sm">
+          PM
+         </div>
+        </div>
+        <div class="flex-1">
+         <h4 class="font-semibold text-gray-900">STW</h4>
+         <p class="text-sm text-gray-600">Room D-205 • Dr. Aparupa Pani</p>
+        </div>
+        <div class="text-2xl">
+         📚
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Clubs & Projects Slide -->
+   <div id="clubs" class="slide">
+    <div class="flex justify-between items-center mb-6">
+     <h2 class="text-2xl font-bold text-gray-900 flex items-center"><span class="mr-3">👥</span> Club &amp; Project Collaboration Hub</h2><button onclick="openModal('club-modal')" class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-6 py-3 rounded-xl font-medium transition-all shadow-lg"> + Create Club/Project </button>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
+     <div class="bg-white rounded-xl p-4 shadow-md">
+      <h3 class="font-semibold text-gray-900 mb-2">Filter by Type</h3><select id="club-filter" onchange="filterClubs()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"> <option value="all">All Types</option> <option value="club">Clubs</option> <option value="project">Projects</option> </select>
+     </div>
+     <div class="bg-white rounded-xl p-4 shadow-md">
+      <h3 class="font-semibold text-gray-900 mb-2">Category</h3><select id="club-category-filter" onchange="filterClubs()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"> <option value="all">All Categories</option> <option value="technical">Technical</option> <option value="cultural">Cultural</option> <option value="sports">Sports</option> <option value="academic">Academic</option> <option value="social">Social Service</option> </select>
+     </div>
+     <div class="bg-white rounded-xl p-4 shadow-md">
+      <h3 class="font-semibold text-gray-900 mb-2">Status</h3><select id="club-status-filter" onchange="filterClubs()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"> <option value="all">All Status</option> <option value="active">Active</option> <option value="recruiting">Recruiting</option> <option value="completed">Completed</option> </select>
+     </div>
+     <div class="bg-white rounded-xl p-4 shadow-md">
+      <h3 class="font-semibold text-gray-900 mb-2">Search</h3><input type="text" id="club-search" onkeyup="filterClubs()" placeholder="Search clubs..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+     </div>
+    </div>
+    <div id="clubs-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+     <div class="col-span-full text-center py-12 bg-white rounded-2xl shadow-lg">
+      <div class="text-6xl mb-4">
+       👥
+      </div>
+      <h3 class="text-xl font-semibold text-gray-900 mb-2">No Clubs or Projects Yet</h3>
+      <p class="text-gray-600 mb-4">Start building your community by creating the first club or project!</p><button onclick="openModal('club-modal')" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-xl font-medium transition-colors"> Create First Club </button>
+     </div>
+    </div>
+   </div><!-- Feedback & Suggestions Slide -->
+   <div id="feedback" class="slide">
+    <div class="flex justify-between items-center mb-6">
+     <h2 class="text-2xl font-bold text-gray-900 flex items-center"><span class="mr-3">💬</span> Feedback &amp; Suggestion System</h2><button onclick="openModal('feedback-modal')" class="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white px-6 py-3 rounded-xl font-medium transition-all shadow-lg"> + Submit Feedback </button>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8"><!-- Feedback Stats -->
+     <div class="bg-white rounded-2xl shadow-lg p-6">
+      <h3 class="text-xl font-bold text-gray-900 mb-6">Feedback Overview</h3>
+      <div class="space-y-4">
+       <div class="flex items-center justify-between p-4 bg-green-50 rounded-xl">
+        <div class="flex items-center"><span class="text-2xl mr-3">⭐⭐⭐⭐⭐</span> <span class="font-semibold">Excellent</span>
+        </div><span id="rating-5-count" class="font-bold text-green-600">0</span>
+       </div>
+       <div class="flex items-center justify-between p-4 bg-blue-50 rounded-xl">
+        <div class="flex items-center"><span class="text-2xl mr-3">⭐⭐⭐⭐</span> <span class="font-semibold">Good</span>
+        </div><span id="rating-4-count" class="font-bold text-blue-600">0</span>
+       </div>
+       <div class="flex items-center justify-between p-4 bg-yellow-50 rounded-xl">
+        <div class="flex items-center"><span class="text-2xl mr-3">⭐⭐⭐</span> <span class="font-semibold">Average</span>
+        </div><span id="rating-3-count" class="font-bold text-yellow-600">0</span>
+       </div>
+       <div class="flex items-center justify-between p-4 bg-orange-50 rounded-xl">
+        <div class="flex items-center"><span class="text-2xl mr-3">⭐⭐</span> <span class="font-semibold">Poor</span>
+        </div><span id="rating-2-count" class="font-bold text-orange-600">0</span>
+       </div>
+       <div class="flex items-center justify-between p-4 bg-red-50 rounded-xl">
+        <div class="flex items-center"><span class="text-2xl mr-3">⭐</span> <span class="font-semibold">Very Poor</span>
+        </div><span id="rating-1-count" class="font-bold text-red-600">0</span>
+       </div>
+      </div>
+     </div><!-- Recent Feedback -->
+     <div class="bg-white rounded-2xl shadow-lg p-6">
+      <h3 class="text-xl font-bold text-gray-900 mb-6">Recent Feedback</h3>
+      <div id="feedback-list" class="space-y-4">
+       <div class="text-center py-8">
+        <div class="text-4xl mb-3">
+         💬
+        </div>
+        <p class="text-gray-500">No feedback submitted yet</p>
+        <p class="text-sm text-gray-400 mt-1">Be the first to share your thoughts!</p>
+       </div>
+      </div>
+     </div>
+    </div><!-- Feedback Categories -->
+    <div class="mt-8 bg-white rounded-2xl shadow-lg p-6">
+     <h3 class="text-xl font-bold text-gray-900 mb-6">Feedback by Category</h3>
+     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-blue-50 rounded-xl p-4 text-center">
+       <div class="text-3xl mb-2">
+        🏫
+       </div>
+       <div class="font-semibold text-gray-900">
+        Infrastructure
+       </div>
+       <div id="infrastructure-feedback-count" class="text-2xl font-bold text-blue-600">
+        0
+       </div>
+      </div>
+      <div class="bg-green-50 rounded-xl p-4 text-center">
+       <div class="text-3xl mb-2">
+        📚
+       </div>
+       <div class="font-semibold text-gray-900">
+        Academic
+       </div>
+       <div id="academic-feedback-count" class="text-2xl font-bold text-green-600">
+        0
+       </div>
+      </div>
+      <div class="bg-purple-50 rounded-xl p-4 text-center">
+       <div class="text-3xl mb-2">
+        🍽️
+       </div>
+       <div class="font-semibold text-gray-900">
+        Food &amp; Services
+       </div>
+       <div id="services-feedback-count" class="text-2xl font-bold text-purple-600">
+        0
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </main><!-- Modals --> <!-- Event Modal -->
+  <div id="event-modal" class="modal">
+   <div class="modal-content">
+    <div class="flex justify-between items-center mb-6">
+     <h3 class="text-2xl font-bold text-gray-900">Add Event/Notice</h3><button onclick="closeModal('event-modal')" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+    </div>
+    <form id="event-form" class="space-y-4">
+     <div><label for="event-title" class="block text-sm font-medium text-gray-700 mb-1">Title</label> <input type="text" id="event-title" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+     </div>
+     <div><label for="event-content" class="block text-sm font-medium text-gray-700 mb-1">Description</label> <textarea id="event-content" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required></textarea>
+     </div>
+     <div class="grid grid-cols-2 gap-4">
+      <div><label for="event-category" class="block text-sm font-medium text-gray-700 mb-1">Category</label> <select id="event-category" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required> <option value="">Select Category</option> <option value="academic">Academic</option> <option value="cultural">Cultural</option> <option value="sports">Sports</option> <option value="notice">Notice</option> <option value="announcement">Announcement</option> </select>
+      </div>
+      <div><label for="event-priority" class="block text-sm font-medium text-gray-700 mb-1">Priority</label> <select id="event-priority" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required> <option value="low">Low</option> <option value="medium">Medium</option> <option value="high">High</option> <option value="urgent">Urgent</option> </select>
+      </div>
+     </div>
+     <div class="grid grid-cols-2 gap-4">
+      <div><label for="event-author" class="block text-sm font-medium text-gray-700 mb-1">Organizer</label> <input type="text" id="event-author" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+      </div>
+      <div><label for="event-date" class="block text-sm font-medium text-gray-700 mb-1">Event Date</label> <input type="datetime-local" id="event-date" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+      </div>
+     </div>
+     <div><label for="event-location" class="block text-sm font-medium text-gray-700 mb-1">Location</label> <input type="text" id="event-location" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Event venue or location">
+     </div>
+     <div class="flex space-x-3 pt-4"><button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-medium transition-colors"> Add Event </button> <button type="button" onclick="closeModal('event-modal')" class="px-6 bg-gray-500 hover:bg-gray-600 text-white py-3 rounded-lg font-medium transition-colors"> Cancel </button>
+     </div>
+    </form>
+   </div>
+  </div><!-- Complaint Modal -->
+  <div id="complaint-modal" class="modal">
+   <div class="modal-content">
+    <div class="flex justify-between items-center mb-6">
+     <h3 class="text-2xl font-bold text-gray-900">Submit Complaint/Request</h3><button onclick="closeModal('complaint-modal')" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+    </div>
+    <form id="complaint-form" class="space-y-4">
+     <div><label for="complaint-title" class="block text-sm font-medium text-gray-700 mb-1">Subject</label> <input type="text" id="complaint-title" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500" required>
+     </div>
+     <div><label for="complaint-content" class="block text-sm font-medium text-gray-700 mb-1">Description</label> <textarea id="complaint-content" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500" placeholder="Describe your issue in detail..." required></textarea>
+     </div>
+     <div class="grid grid-cols-2 gap-4">
+      <div><label for="complaint-category" class="block text-sm font-medium text-gray-700 mb-1">Category</label> <select id="complaint-category" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500" required> <option value="">Select Category</option> <option value="hostel">Hostel</option> <option value="academic">Academic</option> <option value="infrastructure">Infrastructure</option> <option value="food">Food &amp; Dining</option> <option value="transport">Transport</option> <option value="other">Other</option> </select>
+      </div>
+      <div><label for="complaint-priority" class="block text-sm font-medium text-gray-700 mb-1">Priority</label> <select id="complaint-priority" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500" required> <option value="low">Low</option> <option value="medium">Medium</option> <option value="high">High</option> <option value="urgent">Urgent</option> </select>
+      </div>
+     </div>
+     <div class="grid grid-cols-2 gap-4">
+      <div><label for="complaint-author" class="block text-sm font-medium text-gray-700 mb-1">Your Name</label> <input type="text" id="complaint-author" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500" required>
+      </div>
+      <div><label for="complaint-location" class="block text-sm font-medium text-gray-700 mb-1">Location</label> <input type="text" id="complaint-location" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500" placeholder="Where is the issue located?">
+      </div>
+     </div>
+     <div class="flex space-x-3 pt-4"><button type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-3 rounded-lg font-medium transition-colors"> Submit Request </button> <button type="button" onclick="closeModal('complaint-modal')" class="px-6 bg-gray-500 hover:bg-gray-600 text-white py-3 rounded-lg font-medium transition-colors"> Cancel </button>
+     </div>
+    </form>
+   </div>
+  </div><!-- Club Modal -->
+  <div id="club-modal" class="modal">
+   <div class="modal-content">
+    <div class="flex justify-between items-center mb-6">
+     <h3 class="text-2xl font-bold text-gray-900">Create Club/Project</h3><button onclick="closeModal('club-modal')" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+    </div>
+    <form id="club-form" class="space-y-4">
+     <div><label for="club-title" class="block text-sm font-medium text-gray-700 mb-1">Name</label> <input type="text" id="club-title" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" required>
+     </div>
+     <div><label for="club-content" class="block text-sm font-medium text-gray-700 mb-1">Description</label> <textarea id="club-content" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" placeholder="Describe your club or project..." required></textarea>
+     </div>
+     <div class="grid grid-cols-2 gap-4">
+      <div><label for="club-type" class="block text-sm font-medium text-gray-700 mb-1">Type</label> <select id="club-type" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" required> <option value="">Select Type</option> <option value="club">Club</option> <option value="project">Project</option> </select>
+      </div>
+      <div><label for="club-category" class="block text-sm font-medium text-gray-700 mb-1">Category</label> <select id="club-category" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" required> <option value="">Select Category</option> <option value="technical">Technical</option> <option value="cultural">Cultural</option> <option value="sports">Sports</option> <option value="academic">Academic</option> <option value="social">Social Service</option> </select>
+      </div>
+     </div>
+     <div class="grid grid-cols-2 gap-4">
+      <div><label for="club-author" class="block text-sm font-medium text-gray-700 mb-1">Leader/Founder</label> <input type="text" id="club-author" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" required>
+      </div>
+      <div><label for="club-status" class="block text-sm font-medium text-gray-700 mb-1">Status</label> <select id="club-status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" required> <option value="active">Active</option> <option value="recruiting">Recruiting</option> <option value="planning">Planning</option> </select>
+      </div>
+     </div>
+     <div class="flex space-x-3 pt-4"><button type="submit" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-lg font-medium transition-colors"> Create Club/Project </button> <button type="button" onclick="closeModal('club-modal')" class="px-6 bg-gray-500 hover:bg-gray-600 text-white py-3 rounded-lg font-medium transition-colors"> Cancel </button>
+     </div>
+    </form>
+   </div>
+  </div><!-- Feedback Modal -->
+  <div id="feedback-modal" class="modal">
+   <div class="modal-content">
+    <div class="flex justify-between items-center mb-6">
+     <h3 class="text-2xl font-bold text-gray-900">Submit Feedback</h3><button onclick="closeModal('feedback-modal')" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+    </div>
+    <form id="feedback-form" class="space-y-4">
+     <div><label for="feedback-title" class="block text-sm font-medium text-gray-700 mb-1">Subject</label> <input type="text" id="feedback-title" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500" required>
+     </div>
+     <div><label for="feedback-content" class="block text-sm font-medium text-gray-700 mb-1">Your Feedback</label> <textarea id="feedback-content" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500" placeholder="Share your thoughts, suggestions, or concerns..." required></textarea>
+     </div>
+     <div class="grid grid-cols-2 gap-4">
+      <div><label for="feedback-category" class="block text-sm font-medium text-gray-700 mb-1">Category</label> <select id="feedback-category" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500" required> <option value="">Select Category</option> <option value="infrastructure">Infrastructure</option> <option value="academic">Academic</option> <option value="services">Food &amp; Services</option> <option value="general">General</option> </select>
+      </div>
+      <div><label for="feedback-rating" class="block text-sm font-medium text-gray-700 mb-1">Rating</label> <select id="feedback-rating" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500" required> <option value="">Select Rating</option> <option value="5">⭐⭐⭐⭐⭐ Excellent</option> <option value="4">⭐⭐⭐⭐ Good</option> <option value="3">⭐⭐⭐ Average</option> <option value="2">⭐⭐ Poor</option> <option value="1">⭐ Very Poor</option> </select>
+      </div>
+     </div>
+     <div><label for="feedback-author" class="block text-sm font-medium text-gray-700 mb-1">Your Name</label> <input type="text" id="feedback-author" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500" required>
+     </div>
+     <div class="flex space-x-3 pt-4"><button type="submit" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-medium transition-colors"> Submit Feedback </button> <button type="button" onclick="closeModal('feedback-modal')" class="px-6 bg-gray-500 hover:bg-gray-600 text-white py-3 rounded-lg font-medium transition-colors"> Cancel </button>
+     </div>
+    </form>
+   </div>
+  </div><!-- Footer -->
+  <footer class="bg-gray-900 text-white mt-16">
+   <div class="max-w-7xl mx-auto px-4 py-12">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+     <div>
+      <h3 class="text-lg font-bold mb-4">Campus Connect</h3>
+      <p class="text-gray-400">Smart campus management platform for modern educational institutions.</p>
+     </div>
+     <div>
+      <h4 class="font-semibold mb-3">Quick Links</h4>
+      <ul class="space-y-2 text-gray-400">
+       <li><a href="#" class="hover:text-white transition-colors">Events</a></li>
+       <li><a href="#" class="hover:text-white transition-colors">Complaints</a></li>
+       <li><a href="#" class="hover:text-white transition-colors">Clubs</a></li>
+       <li><a href="#" class="hover:text-white transition-colors">Feedback</a></li>
+      </ul>
+     </div>
+     <div>
+      <h4 class="font-semibold mb-3">Support</h4>
+      <ul class="space-y-2 text-gray-400">
+       <li><a href="#" class="hover:text-white transition-colors">Help Center</a></li>
+       <li><a href="#" class="hover:text-white transition-colors">Contact Us</a></li>
+       <li><a href="#" class="hover:text-white transition-colors">FAQ</a></li>
+       <li><a href="#" class="hover:text-white transition-colors">Guidelines</a></li>
+      </ul>
+     </div>
+     <div>
+      <h4 class="font-semibold mb-3">Connect</h4>
+      <div class="flex space-x-4"><a href="#" class="text-gray-400 hover:text-white transition-colors text-xl">📧</a> <a href="#" class="text-gray-400 hover:text-white transition-colors text-xl">📱</a> <a href="#" class="text-gray-400 hover:text-white transition-colors text-xl">🌐</a>
+      </div>
+     </div>
+    </div>
+    <div class="border-t border-gray-800 mt-8 pt-8 text-center">
+     <p id="footer-text" class="text-gray-400">© 2025 Campus Connect. All rights reserved.</p>
+    </div>
+   </div>
+  </footer>
+  <script>
+        let currentRecordCount = 0;
+        let allData = [];
+        let filteredEvents = [];
+        let filteredComplaints = [];
+        let filteredClubs = [];
+
+        const defaultConfig = {
+            campus_name: "Campus Connect",
+            welcome_message: "Smart Campus Management Platform",
+            announcement_title: "Welcome to the new semester! Check out upcoming events and stay connected with campus life.",
+            footer_text: "© 2024 Campus Connect. All rights reserved.",
+            primary_color: "#667eea",
+            surface_color: "#ffffff",
+            text_color: "#1f2937",
+            accent_color: "#10b981",
+            secondary_color: "#6b7280"
+        };
+
+        const dataHandler = {
+            onDataChanged(data) {
+                allData = data;
+                currentRecordCount = data.length;
+                
+                const events = data.filter(item => item.type === 'event');
+                const complaints = data.filter(item => item.type === 'complaint');
+                const clubs = data.filter(item => item.type === 'club');
+                const feedback = data.filter(item => item.type === 'feedback');
+                
+                filteredEvents = events;
+                filteredComplaints = complaints;
+                filteredClubs = clubs;
+                
+                renderEvents(events);
+                renderComplaints(complaints);
+                renderClubs(clubs);
+                renderFeedback(feedback);
+                updateDashboardStats(events, complaints, clubs, feedback);
+                updateRecentActivity(data.slice(-5).reverse());
+            }
+        };
+
+        async function onConfigChange(config) {
+            const campusTitle = document.getElementById('campus-title');
+            const welcomeText = document.getElementById('welcome-text');
+            const mainAnnouncement = document.getElementById('main-announcement');
+            const footerText = document.getElementById('footer-text');
+
+            if (campusTitle) campusTitle.textContent = config.campus_name || defaultConfig.campus_name;
+            if (welcomeText) welcomeText.textContent = config.welcome_message || defaultConfig.welcome_message;
+            if (mainAnnouncement) mainAnnouncement.textContent = config.announcement_title || defaultConfig.announcement_title;
+            if (footerText) footerText.textContent = config.footer_text || defaultConfig.footer_text;
+
+            // Apply colors
+            const primaryColor = config.primary_color || defaultConfig.primary_color;
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const accentColor = config.accent_color || defaultConfig.accent_color;
+
+            document.documentElement.style.setProperty('--primary-color', primaryColor);
+            document.documentElement.style.setProperty('--surface-color', surfaceColor);
+            document.documentElement.style.setProperty('--text-color', textColor);
+            document.documentElement.style.setProperty('--accent-color', accentColor);
+        }
+
+        function showSlide(slideId) {
+            document.querySelectorAll('.slide').forEach(slide => {
+                slide.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            document.getElementById(slideId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            const form = document.getElementById(modalId.replace('-modal', '-form'));
+            if (form) form.reset();
+        }
+
+        async function addEvent(title, content, category, priority, author, eventDate, location) {
+            if (currentRecordCount >= 999) {
+                showToast("Maximum limit of 999 items reached. Please delete some items first.", "error");
+                return;
+            }
+
+            const event = {
+                id: Date.now().toString(),
+                type: 'event',
+                title: title,
+                content: content,
+                category: category,
+                priority: priority,
+                author: author,
+                date: new Date().toISOString(),
+                eventDate: eventDate || '',
+                location: location || '',
+                status: 'active'
+            };
+
+            const result = await window.dataSdk.create(event);
+            if (result.isOk) {
+                closeModal('event-modal');
+                showToast("Event added successfully!", "success");
+            } else {
+                showToast("Failed to add event. Please try again.", "error");
+            }
+        }
+
+        async function addComplaint(title, content, category, priority, author, location) {
+            if (currentRecordCount >= 999) {
+                showToast("Maximum limit of 999 items reached. Please delete some items first.", "error");
+                return;
+            }
+
+            const complaint = {
+                id: Date.now().toString(),
+                type: 'complaint',
+                title: title,
+                content: content,
+                category: category,
+                priority: priority,
+                author: author,
+                date: new Date().toISOString(),
+                location: location || '',
+                status: 'pending'
+            };
+
+            const result = await window.dataSdk.create(complaint);
+            if (result.isOk) {
+                closeModal('complaint-modal');
+                showToast("Request submitted successfully!", "success");
+            } else {
+                showToast("Failed to submit request. Please try again.", "error");
+            }
+        }
+
+        async function addClub(title, content, type, category, author, status) {
+            if (currentRecordCount >= 999) {
+                showToast("Maximum limit of 999 items reached. Please delete some items first.", "error");
+                return;
+            }
+
+            const club = {
+                id: Date.now().toString(),
+                type: 'club',
+                title: title,
+                content: content,
+                category: category,
+                author: author,
+                date: new Date().toISOString(),
+                status: status,
+                clubName: type,
+                priority: 'medium'
+            };
+
+            const result = await window.dataSdk.create(club);
+            if (result.isOk) {
+                closeModal('club-modal');
+                showToast(`${type.charAt(0).toUpperCase() + type.slice(1)} created successfully!`, "success");
+            } else {
+                showToast("Failed to create club/project. Please try again.", "error");
+            }
+        }
+
+        async function addFeedback(title, content, category, rating, author) {
+            if (currentRecordCount >= 999) {
+                showToast("Maximum limit of 999 items reached. Please delete some items first.", "error");
+                return;
+            }
+
+            const feedback = {
+                id: Date.now().toString(),
+                type: 'feedback',
+                title: title,
+                content: content,
+                category: category,
+                rating: parseInt(rating),
+                author: author,
+                date: new Date().toISOString(),
+                status: 'submitted'
+            };
+
+            const result = await window.dataSdk.create(feedback);
+            if (result.isOk) {
+                closeModal('feedback-modal');
+                showToast("Thank you for your feedback!", "success");
+            } else {
+                showToast("Failed to submit feedback. Please try again.", "error");
+            }
+        }
+
+        function renderEvents(events) {
+            const container = document.getElementById('events-list');
+            if (events.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 bg-white rounded-2xl shadow-lg">
+                        <div class="text-6xl mb-4">📅</div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-2">No Events Yet</h3>
+                        <p class="text-gray-600 mb-4">Start by adding your first event or notice to keep everyone informed!</p>
+                        <button onclick="openModal('event-modal')" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-medium transition-colors">
+                            Add First Event
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = events.map(event => `
+                <div class="bg-white rounded-2xl shadow-lg p-6 card-hover priority-${event.priority}">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-3 mb-2">
+                                <h3 class="text-xl font-bold text-gray-900">${event.title}</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold ${getCategoryBadge(event.category)}">${event.category.toUpperCase()}</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold ${getPriorityBadge(event.priority)}">${event.priority.toUpperCase()}</span>
+                            </div>
+                            <p class="text-gray-700 mb-3">${event.content}</p>
+                            <div class="flex items-center space-x-4 text-sm text-gray-600">
+                                <span class="flex items-center"><span class="mr-1">👤</span> ${event.author}</span>
+                                <span class="flex items-center"><span class="mr-1">📅</span> ${formatDate(event.date)}</span>
+                                ${event.eventDate ? `<span class="flex items-center"><span class="mr-1">🕒</span> ${formatEventDate(event.eventDate)}</span>` : ''}
+                                ${event.location ? `<span class="flex items-center"><span class="mr-1">📍</span> ${event.location}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="text-3xl">${getCategoryIcon(event.category)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderComplaints(complaints) {
+            const container = document.getElementById('complaints-list');
+            if (complaints.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 bg-white rounded-2xl shadow-lg">
+                        <div class="text-6xl mb-4">📝</div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-2">No Requests Yet</h3>
+                        <p class="text-gray-600 mb-4">Submit your first complaint or request to get started with our smart tracking system!</p>
+                        <button onclick="openModal('complaint-modal')" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-xl font-medium transition-colors">
+                            Submit First Request
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = complaints.map(complaint => `
+                <div class="bg-white rounded-2xl shadow-lg p-6 card-hover priority-${complaint.priority}">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-3 mb-2">
+                                <h3 class="text-xl font-bold text-gray-900">${complaint.title}</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold ${getCategoryBadge(complaint.category)}">${complaint.category.toUpperCase()}</span>
+                                <span class="status-badge status-${complaint.status}">${complaint.status.replace('-', ' ')}</span>
+                            </div>
+                            <p class="text-gray-700 mb-3">${complaint.content}</p>
+                            <div class="flex items-center space-x-4 text-sm text-gray-600">
+                                <span class="flex items-center"><span class="mr-1">👤</span> ${complaint.author}</span>
+                                <span class="flex items-center"><span class="mr-1">📅</span> ${formatDate(complaint.date)}</span>
+                                ${complaint.location ? `<span class="flex items-center"><span class="mr-1">📍</span> ${complaint.location}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="text-3xl">${getComplaintIcon(complaint.category)}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            updateComplaintStats(complaints);
+        }
+
+        function renderClubs(clubs) {
+            const container = document.getElementById('clubs-list');
+            if (clubs.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-12 bg-white rounded-2xl shadow-lg">
+                        <div class="text-6xl mb-4">👥</div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-2">No Clubs or Projects Yet</h3>
+                        <p class="text-gray-600 mb-4">Start building your community by creating the first club or project!</p>
+                        <button onclick="openModal('club-modal')" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-xl font-medium transition-colors">
+                            Create First Club
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = clubs.map(club => `
+                <div class="club-card rounded-2xl shadow-lg p-6 card-hover">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="text-3xl">${getClubIcon(club.category)}</div>
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold ${getStatusBadge(club.status)}">${club.status.toUpperCase()}</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">${club.title}</h3>
+                    <p class="text-gray-700 mb-4">${club.content}</p>
+                    <div class="flex items-center justify-between">
+                        <div class="text-sm text-gray-600">
+                            <p class="flex items-center"><span class="mr-1">👤</span> Leader: ${club.author}</p>
+                            <p class="flex items-center"><span class="mr-1">📅</span> Created: ${formatDate(club.date)}</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold ${getCategoryBadge(club.category)}">${club.category.toUpperCase()}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderFeedback(feedback) {
+            const container = document.getElementById('feedback-list');
+            if (feedback.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8">
+                        <div class="text-4xl mb-3">💬</div>
+                        <p class="text-gray-500">No feedback submitted yet</p>
+                        <p class="text-sm text-gray-400 mt-1">Be the first to share your thoughts!</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = feedback.slice(0, 5).map(item => `
+                    <div class="border rounded-xl p-4 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="font-semibold text-gray-900">${item.title}</h4>
+                            <div class="text-yellow-500">${'⭐'.repeat(item.rating)}</div>
+                        </div>
+                        <p class="text-gray-700 mb-3 text-sm">${item.content}</p>
+                        <div class="flex justify-between items-center text-xs text-gray-500">
+                            <span>${item.author}</span>
+                            <span>${formatDate(item.date)}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            updateFeedbackStats(feedback);
+        }
+
+        function updateDashboardStats(events, complaints, clubs, feedback) {
+            document.getElementById('events-count').textContent = events.length;
+            document.getElementById('requests-count').textContent = complaints.filter(c => c.status === 'pending').length;
+            document.getElementById('clubs-count').textContent = clubs.length;
+        }
+
+        function updateComplaintStats(complaints) {
+            const pending = complaints.filter(c => c.status === 'pending').length;
+            const inProgress = complaints.filter(c => c.status === 'in-progress').length;
+            const resolved = complaints.filter(c => c.status === 'resolved').length;
+            const rejected = complaints.filter(c => c.status === 'rejected').length;
+
+            document.getElementById('pending-count').textContent = pending;
+            document.getElementById('progress-count').textContent = inProgress;
+            document.getElementById('resolved-count').textContent = resolved;
+            document.getElementById('rejected-count').textContent = rejected;
+        }
+
+        function updateFeedbackStats(feedback) {
+            const ratings = [1, 2, 3, 4, 5];
+            ratings.forEach(rating => {
+                const count = feedback.filter(f => f.rating === rating).length;
+                document.getElementById(`rating-${rating}-count`).textContent = count;
+            });
+
+            const categories = ['infrastructure', 'academic', 'services'];
+            categories.forEach(category => {
+                const count = feedback.filter(f => f.category === category).length;
+                document.getElementById(`${category}-feedback-count`).textContent = count;
+            });
+        }
+
+        function updateRecentActivity(recentData) {
+            const container = document.getElementById('recent-activity');
+            if (recentData.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-4">No recent activity</p>';
+                return;
+            }
+
+            container.innerHTML = recentData.map(item => `
+                <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                    <div class="text-2xl mr-3">${getActivityIcon(item.type)}</div>
+                    <div class="flex-1">
+                        <p class="font-medium text-gray-900">${item.title}</p>
+                        <p class="text-sm text-gray-600">${getActivityText(item.type)} • ${formatDate(item.date)}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterEvents() {
+            const categoryFilter = document.getElementById('event-filter').value;
+            const priorityFilter = document.getElementById('priority-filter').value;
+            const searchTerm = document.getElementById('event-search').value.toLowerCase();
+
+            let filtered = allData.filter(item => item.type === 'event');
+
+            if (categoryFilter !== 'all') {
+                filtered = filtered.filter(item => item.category === categoryFilter);
+            }
+
+            if (priorityFilter !== 'all') {
+                filtered = filtered.filter(item => item.priority === priorityFilter);
+            }
+
+            if (searchTerm) {
+                filtered = filtered.filter(item => 
+                    item.title.toLowerCase().includes(searchTerm) ||
+                    item.content.toLowerCase().includes(searchTerm) ||
+                    item.author.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            renderEvents(filtered);
+        }
+
+        function filterComplaints() {
+            const categoryFilter = document.getElementById('complaint-filter').value;
+            const statusFilter = document.getElementById('status-filter').value;
+            const searchTerm = document.getElementById('complaint-search').value.toLowerCase();
+
+            let filtered = allData.filter(item => item.type === 'complaint');
+
+            if (categoryFilter !== 'all') {
+                filtered = filtered.filter(item => item.category === categoryFilter);
+            }
+
+            if (statusFilter !== 'all') {
+                filtered = filtered.filter(item => item.status === statusFilter);
+            }
+
+            if (searchTerm) {
+                filtered = filtered.filter(item => 
+                    item.title.toLowerCase().includes(searchTerm) ||
+                    item.content.toLowerCase().includes(searchTerm) ||
+                    item.author.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            renderComplaints(filtered);
+        }
+
+        function filterClubs() {
+            const typeFilter = document.getElementById('club-filter').value;
+            const categoryFilter = document.getElementById('club-category-filter').value;
+            const statusFilter = document.getElementById('club-status-filter').value;
+            const searchTerm = document.getElementById('club-search').value.toLowerCase();
+
+            let filtered = allData.filter(item => item.type === 'club');
+
+            if (typeFilter !== 'all') {
+                filtered = filtered.filter(item => item.clubName === typeFilter);
+            }
+
+            if (categoryFilter !== 'all') {
+                filtered = filtered.filter(item => item.category === categoryFilter);
+            }
+
+            if (statusFilter !== 'all') {
+                filtered = filtered.filter(item => item.status === statusFilter);
+            }
+
+            if (searchTerm) {
+                filtered = filtered.filter(item => 
+                    item.title.toLowerCase().includes(searchTerm) ||
+                    item.content.toLowerCase().includes(searchTerm) ||
+                    item.author.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            renderClubs(filtered);
+        }
+
+        // Utility functions
+        function getCategoryIcon(category) {
+            const icons = {
+                academic: '📚',
+                cultural: '🎭',
+                sports: '⚽',
+                notice: '📋',
+                announcement: '📢'
+            };
+            return icons[category] || '📅';
+        }
+
+        function getComplaintIcon(category) {
+            const icons = {
+                hostel: '🏠',
+                academic: '📚',
+                infrastructure: '🏗️',
+                food: '🍽️',
+                transport: '🚌',
+                other: '📝'
+            };
+            return icons[category] || '📝';
+        }
+
+        function getClubIcon(category) {
+            const icons = {
+                technical: '💻',
+                cultural: '🎭',
+                sports: '⚽',
+                academic: '📚',
+                social: '🤝'
+            };
+            return icons[category] || '👥';
+        }
+
+        function getActivityIcon(type) {
+            const icons = {
+                event: '📅',
+                complaint: '📝',
+                club: '👥',
+                feedback: '💬'
+            };
+            return icons[type] || '📋';
+        }
+
+        function getActivityText(type) {
+            const texts = {
+                event: 'New event added',
+                complaint: 'Request submitted',
+                club: 'Club created',
+                feedback: 'Feedback submitted'
+            };
+            return texts[type] || 'New activity';
+        }
+
+        function getCategoryBadge(category) {
+            const badges = {
+                academic: 'bg-blue-100 text-blue-800',
+                cultural: 'bg-purple-100 text-purple-800',
+                sports: 'bg-green-100 text-green-800',
+                notice: 'bg-yellow-100 text-yellow-800',
+                announcement: 'bg-red-100 text-red-800',
+                hostel: 'bg-indigo-100 text-indigo-800',
+                infrastructure: 'bg-gray-100 text-gray-800',
+                food: 'bg-orange-100 text-orange-800',
+                transport: 'bg-teal-100 text-teal-800',
+                technical: 'bg-blue-100 text-blue-800',
+                social: 'bg-pink-100 text-pink-800',
+                other: 'bg-gray-100 text-gray-800'
+            };
+            return badges[category] || 'bg-gray-100 text-gray-800';
+        }
+
+        function getPriorityBadge(priority) {
+            const badges = {
+                urgent: 'bg-red-100 text-red-800',
+                high: 'bg-orange-100 text-orange-800',
+                medium: 'bg-blue-100 text-blue-800',
+                low: 'bg-green-100 text-green-800'
+            };
+            return badges[priority] || 'bg-gray-100 text-gray-800';
+        }
+
+        function getStatusBadge(status) {
+            const badges = {
+                active: 'bg-green-100 text-green-800',
+                recruiting: 'bg-blue-100 text-blue-800',
+                planning: 'bg-yellow-100 text-yellow-800',
+                completed: 'bg-gray-100 text-gray-800'
+            };
+            return badges[status] || 'bg-gray-100 text-gray-800';
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }
+
+        function formatEventDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }
+
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = `notification-toast ${type}-toast`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Form event listeners
+        document.getElementById('event-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const title = document.getElementById('event-title').value;
+            const content = document.getElementById('event-content').value;
+            const category = document.getElementById('event-category').value;
+            const priority = document.getElementById('event-priority').value;
+            const author = document.getElementById('event-author').value;
+            const eventDate = document.getElementById('event-date').value;
+            const location = document.getElementById('event-location').value;
+            
+            await addEvent(title, content, category, priority, author, eventDate, location);
+        });
+
+        document.getElementById('complaint-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const title = document.getElementById('complaint-title').value;
+            const content = document.getElementById('complaint-content').value;
+            const category = document.getElementById('complaint-category').value;
+            const priority = document.getElementById('complaint-priority').value;
+            const author = document.getElementById('complaint-author').value;
+            const location = document.getElementById('complaint-location').value;
+            
+            await addComplaint(title, content, category, priority, author, location);
+        });
+
+        document.getElementById('club-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const title = document.getElementById('club-title').value;
+            const content = document.getElementById('club-content').value;
+            const type = document.getElementById('club-type').value;
+            const category = document.getElementById('club-category').value;
+            const author = document.getElementById('club-author').value;
+            const status = document.getElementById('club-status').value;
+            
+            await addClub(title, content, type, category, author, status);
+        });
+
+        document.getElementById('feedback-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const title = document.getElementById('feedback-title').value;
+            const content = document.getElementById('feedback-content').value;
+            const category = document.getElementById('feedback-category').value;
+            const rating = document.getElementById('feedback-rating').value;
+            const author = document.getElementById('feedback-author').value;
+            
+            await addFeedback(title, content, category, rating, author);
+        });
+
+        // Close modals when clicking outside
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeModal(modal.id);
+                }
+            });
+        });
+
+        // Initialize SDKs
+        async function initializeApp() {
+            if (window.dataSdk) {
+                const initResult = await window.dataSdk.init(dataHandler);
+                if (!initResult.isOk) {
+                    console.error("Failed to initialize data SDK");
+                }
+            }
+
+            if (window.elementSdk) {
+                await window.elementSdk.init({
+                    defaultConfig,
+                    onConfigChange,
+                    mapToCapabilities: (config) => ({
+                        recolorables: [
+                            {
+                                get: () => config.primary_color || defaultConfig.primary_color,
+                                set: (value) => {
+                                    config.primary_color = value;
+                                    window.elementSdk.setConfig({ primary_color: value });
+                                }
+                            },
+                            {
+                                get: () => config.surface_color || defaultConfig.surface_color,
+                                set: (value) => {
+                                    config.surface_color = value;
+                                    window.elementSdk.setConfig({ surface_color: value });
+                                }
+                            },
+                            {
+                                get: () => config.text_color || defaultConfig.text_color,
+                                set: (value) => {
+                                    config.text_color = value;
+                                    window.elementSdk.setConfig({ text_color: value });
+                                }
+                            },
+                            {
+                                get: () => config.accent_color || defaultConfig.accent_color,
+                                set: (value) => {
+                                    config.accent_color = value;
+                                    window.elementSdk.setConfig({ accent_color: value });
+                                }
+                            },
+                            {
+                                get: () => config.secondary_color || defaultConfig.secondary_color,
+                                set: (value) => {
+                                    config.secondary_color = value;
+                                    window.elementSdk.setConfig({ secondary_color: value });
+                                }
+                            }
+                        ],
+                        borderables: [],
+                        fontEditable: undefined,
+                        fontSizeable: undefined
+                    }),
+                    mapToEditPanelValues: (config) => new Map([
+                        ["campus_name", config.campus_name || defaultConfig.campus_name],
+                        ["welcome_message", config.welcome_message || defaultConfig.welcome_message],
+                        ["announcement_title", config.announcement_title || defaultConfig.announcement_title],
+                        ["footer_text", config.footer_text || defaultConfig.footer_text]
+                    ])
+                });
+            }
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'993fc47a53808fad',t:'MTc2MTM3NDg5OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
